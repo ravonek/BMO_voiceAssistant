@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Meet BMO, a robot English tutor for conversation, vocabulary and grammar practice. Try a sample lesson and explore the Raspberry Pi prototype.">
+  <meta name="theme-color" content="#111b19">
+  <title>BMO — Your Robot English Tutor</title>
+  <link rel="icon" href="./media/icon.svg" type="image/svg+xml">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="logo" href="#home" aria-label="BMO home"><img class="brand-icon" src="./media/icon.svg" alt="" width="32" height="32">BMO<span class="logo-sub">/ PROJECT</span></a>
+      <button class="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false">Menu</button>
+      <nav id="site-nav" aria-label="Main navigation">
+        <a href="#overview">Overview</a><a href="#architecture">Architecture</a><a href="#code">Code</a><a href="#build">The build</a><a href="#interaction">Controls</a><a href="#applications">Applications</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hero" id="home" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">A robot English tutor</p>
+          <h1 id="hero-title">Meet <br>BMO<span>.</span></h1>
+          <p class="hero-subtitle">A little more English.<br>One conversation at a time.</p>
+          <p class="lede">Practise everyday conversations, build your vocabulary, and get grammar explanations with a 3D-printed desktop robot.</p>
+        </div>
+        <div class="hero-avatar">
+          <button type="button" class="hero-display" id="hero-face" data-mood="idle" data-motion="off"
+            aria-label="Change BMO’s expression" aria-describedby="hero-face-help">
+            <span class="hero-lcd">
+              <canvas class="robot-face" width="800" height="480" aria-hidden="true"></canvas>
+            </span>
+            <span class="hero-tap-pulse" aria-hidden="true"></span>
+          </button>
+          <div class="hero-avatar-footer">
+            <p id="hero-face-help">Tap BMO to change expression.</p>
+            <button type="button" id="hero-motion">Pause animation</button>
+          </div>
+          <span class="visually-hidden" id="hero-face-feedback" role="status"></span>
+        </div>
+        <div class="actions hero-actions">
+          <a class="button primary" href="#practice">Try an English lesson</a>
+          <a class="button outline" href="#build" data-open-prototype><span class="play-icon" aria-hidden="true"></span>Watch the prototype</a>
+          <a class="hero-build-link" href="#build" data-open-model>Explore the build</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="overview" class="section light" aria-labelledby="overview-title">
+      <div class="wrap">
+        <p class="eyebrow dark-ink">KBTU · ACEN1401 · Final project defence</p>
+        <div class="section-intro"><h2 id="overview-title">English practice at your desk.</h2><p>BMO is an intelligent robot that helps learners rehearse everyday English and get immediate feedback in a short conversation.</p></div>
+        <div class="defence-grid">
+          <article><h3>Problem</h3><p>Learners can know the words and still hesitate to use them in conversation. Classroom time and access to a speaking partner are limited.</p></article>
+          <article><h3>Goal</h3><p>Give learners a repeatable way to practise speaking, try a more natural phrase and hear a spoken reply.</p></article>
+          <article><h3>Design</h3><p>A Raspberry Pi 5 coordinates a microphone, speaker and touchscreen inside a printed shell. BMO shows its listening and speaking states on the display.</p></article>
+        </div>
+        <section class="defence-team" id="team" aria-labelledby="team-title">
+          <h3 id="team-title">Team contributions</h3>
+          <ul class="team-members" aria-label="Team members">
+            <li>
+              <div class="team-member-heading"><strong>Kozhaniyaz Mariyam</strong><span class="team-lead">Team Lead</span></div>
+              <p>Hardware development and system architecture</p>
+            </li>
+            <li>
+              <div class="team-member-heading"><strong>Kanat Nuray</strong></div>
+              <p>Software development and 3D modelling in Fusion 360</p>
+            </li>
+            <li>
+              <div class="team-member-heading"><strong>Aubekerov Anuar</strong></div>
+              <p>Component selection and testing</p>
+            </li>
+            <li>
+              <div class="team-member-heading"><strong>Zhangyrbay Baurzhan</strong></div>
+              <p>Development of BMO’s face and emotional expressions</p>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </section>
+
+    <section id="architecture" class="section architecture" aria-labelledby="architecture-title">
+      <div class="wrap">
+        <p class="eyebrow">System architecture</p>
+        <div class="section-intro"><h2 id="architecture-title">From hardware to a reply.</h2><p>The Raspberry Pi handles the touch interface, recording, playback and game logic. Cloud AI transcribes speech and generates dialogue replies.</p></div>
+        <div class="architecture-diagram" role="group" aria-label="System block diagram">
+          <div class="architecture-node">
+            <h3>Inputs &amp; sensors</h3>
+            <dl>
+              <div><dt>Touchscreen</dt><dd>Tap and swipe events, DSI display module</dd></div>
+              <div><dt>Microphone</dt><dd>PCM audio via UGREEN USB audio</dd></div>
+              <div><dt>USB UVC camera</dt><dd>Single frame when requested</dd></div>
+            </dl>
+          </div>
+          <span class="architecture-arrow" aria-hidden="true">→</span>
+          <div class="architecture-node architecture-pi">
+            <h3>Raspberry Pi 5</h3>
+            <dl>
+              <div><dt>Python controller</dt><dd>Routes input, drives states and applies voice activity detection</dd></div>
+              <div><dt>Network ↔ Cloud AI</dt><dd>Audio → text. Prompt and optional frame → reply text.</dd></div>
+              <div><dt>Local Piper synthesis</dt><dd>Reply text → spoken audio</dd></div>
+            </dl>
+          </div>
+          <span class="architecture-arrow" aria-hidden="true">→</span>
+          <div class="architecture-node">
+            <h3>Outputs &amp; HMI</h3>
+            <dl>
+              <div><dt>Waveshare display</dt><dd>Face, voice state and Arcade via DSI</dd></div>
+              <div><dt>Defender speaker</dt><dd>Voice output via the USB audio adapter</dd></div>
+              <div><dt>Active Cooler</dt><dd>Temperature-controlled fan on the Pi fan header</dd></div>
+            </dl>
+          </div>
+        </div>
+        <div class="architecture-notes">
+          <p><strong>Power &amp; storage.</strong> The external 27 W supply connects to USB-C. The 64 GB microSD holds Raspberry Pi OS and application files.</p>
+          <p><strong>Vision path.</strong> A requested frame can accompany the prompt. The project’s camera capture still needs confirmation on the physical robot.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="code" class="section light" aria-labelledby="code-title">
+      <div class="wrap">
+        <p class="eyebrow dark-ink">Code operation</p>
+        <div class="section-intro"><h2 id="code-title">How a turn runs.</h2><p>A Python state machine coordinates each conversation turn, from listening to a short follow-up window.</p></div>
+        <ol class="turn-flow" aria-label="Conversation flowchart">
+          <li><strong>Touch input</strong><span>Starts listening</span></li>
+          <li><strong>Capture &amp; VAD</strong><span>Detects speech and end of turn</span></li>
+          <li><strong>Transcribe</strong><span>Converts the audio clip to text</span></li>
+          <li><strong>Route request</strong><span>Local command, dialogue, or vision</span></li>
+          <li><strong>Speak</strong><span>Plays the reply with Piper</span></li>
+          <li><strong>Follow-up</strong><span>Listens briefly, then returns to idle</span></li>
+        </ol>
+        <div class="architecture-notes">
+          <p><strong>Empty transcript</strong> → return to idle. <strong>Vision request</strong> → capture one frame if available. Capture failure produces a spoken error.</p>
+        </div>
+        <div class="defence-grid code-grid">
+          <article><h3>Program structure</h3><p><code>bmo/core/</code> owns turn state and cancellation. <code>bmo/audio/</code> records, detects voice and plays responses. <code>bmo/providers/</code> connects speech recognition, dialogue and Piper.</p></article>
+          <article><h3>Touch &amp; vision</h3><p><code>bmo/touch_runtime.py</code> connects touch events to the controller and face display. <code>bmo/vision/</code> handles frame capture. <code>bmo/arcade/</code> runs games locally.</p></article>
+          <article><h3>Libraries &amp; algorithms</h3><p>NumPy computes frame energy for adaptive VAD. SoundDevice handles audio I/O. Pygame renders the face and games. The OpenAI SDK handles remote requests, and the vision package includes OpenCV.</p></article>
+        </div>
+        <div class="code-excerpts">
+          <figure>
+            <figcaption><strong>Ignore an empty utterance</strong><code>bmo/core/controller.py</code></figcaption>
+            <pre><code>transcript = await self.stt.transcribe(clip)
+self._ensure_current(operation_id)
+if not transcript.text.strip():
+    self._set_state(AssistantState.IDLE, "No speech detected")
+    return</code></pre>
+            <p>The operation ID guard prevents stale audio from overriding a newer turn. An empty transcription goes back to idle.</p>
+          </figure>
+          <figure>
+            <figcaption><strong>Detect speech frame by frame</strong><code>bmo/audio/vad.py</code></figcaption>
+            <pre><code>level = frame_rms_int16(raw_pcm)
+dt = self.block_duration_s
+self.elapsed_s += dt
+threshold = self.current_threshold
+is_voiced = level &gt;= threshold</code></pre>
+            <p>Each audio frame is compared with the current threshold. The detector adapts to background noise and ends recording after sustained silence.</p>
+          </figure>
+        </div>
+        <a class="button outline source-link code-source" href="https://github.com/ravonek/BMO_voiceAssistant">Open the robot source</a>
+      </div>
+    </section>
+
+    <section id="build" class="section build" aria-labelledby="build-title">
+      <div class="wrap">
+        <p class="eyebrow">Hardware</p>
+        <div class="section-intro">
+          <h2 id="build-title">Inside BMO.</h2>
+          <p>From the magnetic faceplate to the rear hatch. Explore the physical build and see how the electronics fit inside.</p>
+        </div>
+        <div class="build-grid">
+          <div class="viewer">
+            <div class="tab-bar" role="tablist" aria-label="Build views">
+              <button type="button" role="tab" id="tab-prototype" aria-controls="panel-prototype" aria-selected="true">Prototype</button>
+              <button type="button" role="tab" id="tab-model" aria-controls="panel-model" aria-selected="false" tabindex="-1">3D Model</button>
+              <button type="button" role="tab" id="tab-exploded" aria-controls="panel-exploded" aria-selected="false" tabindex="-1">Exploded View</button>
+            </div>
+            <div class="viewer-panel" id="panel-prototype" role="tabpanel" aria-labelledby="tab-prototype">
+              <div class="footage">
+                <button class="video-poster" type="button" id="load-video" aria-label="Play physical prototype footage">
+                  <img src="./media/video-poster.webp" alt="" loading="lazy" width="720" height="1280">
+                  <span class="video-play"><span class="play-icon" aria-hidden="true"></span>Play footage</span>
+                </button>
+                <video id="prototype-video" width="720" height="1280" muted playsinline controls preload="none" hidden aria-label="Physical prototype footage"></video>
+              </div>
+              <p class="viewer-caption"><span>Physical prototype footage</span><span>0:08 · portrait</span></p>
+            </div>
+            <div class="viewer-panel" id="panel-model" role="tabpanel" aria-labelledby="tab-model" hidden>
+              <div class="model-stage">
+                <img class="model-fallback" src="./media/assembled.webp" alt="Static three-quarter CAD view of the assembled BMO robot" width="932" height="566" loading="lazy">
+                <div id="model-canvas" class="canvas-slot"></div>
+              </div>
+              <div class="viewer-caption model-controls">
+                <span id="model-state" role="status">CAD assembly preview</span>
+                <div class="view-buttons" aria-label="Model view controls">
+                  <button type="button" data-camera="left" aria-label="Rotate left">Left</button>
+                  <button type="button" data-camera="right" aria-label="Rotate right">Right</button>
+                  <button type="button" data-camera="in" aria-label="Zoom in">+</button>
+                  <button type="button" data-camera="out" aria-label="Zoom out">−</button>
+                  <button type="button" data-camera="reset">Reset view</button>
+                </div>
+              </div>
+            </div>
+            <div class="viewer-panel" id="panel-exploded" role="tabpanel" aria-labelledby="tab-exploded" hidden>
+              <div class="part-picker">
+                <label for="part-picker">Component</label>
+                <select id="part-picker"></select>
+              </div>
+              <div class="model-stage">
+                <img class="model-fallback" src="./media/exploded.webp" alt="Static exploded CAD view of the front panel, display, electronics and enclosure" width="932" height="566" loading="lazy">
+                <div id="exploded-canvas" class="canvas-slot"></div>
+                <div class="cad-labels" aria-hidden="true" hidden>
+                  <span class="emphasis" data-anchor="front">Faceplate</span>
+                  <span class="emphasis" data-anchor="display">Display</span>
+                  <span class="emphasis" data-anchor="pi">Pi 5</span>
+                  <span class="emphasis" data-anchor="cooler">Cooler</span>
+                  <span class="emphasis" data-anchor="sd">Kingston microSD</span>
+                  <span class="emphasis" data-anchor="camera">Camera</span>
+                  <span class="emphasis" data-anchor="audio">Audio</span>
+                  <span class="emphasis" data-anchor="mic">Mic</span>
+                  <span class="emphasis" data-anchor="speaker">Speaker</span>
+                  <span class="emphasis" data-anchor="rear">Hatch</span>
+                  <span class="emphasis" data-anchor="power">USB-C power</span>
+                </div>
+              </div>
+              <div class="spread-controls" id="spread-controls" hidden>
+                <label for="spread">Assembly spacing</label>
+                <input type="range" min="0" max="100" value="100" id="spread" aria-valuetext="100% spread">
+                <output id="spread-output" for="spread">100%</output>
+                <label class="shell-option"><input type="checkbox" id="clear-shell"> Transparent shell</label>
+              </div>
+              <div class="viewer-caption model-controls">
+                <span id="exploded-state" role="status">Exploded CAD preview</span>
+                <div class="view-buttons" aria-label="Exploded view controls">
+                  <button type="button" data-camera="left" aria-label="Rotate left">Left</button>
+                  <button type="button" data-camera="right" aria-label="Rotate right">Right</button>
+                  <button type="button" data-camera="in" aria-label="Zoom in">+</button>
+                  <button type="button" data-camera="out" aria-label="Zoom out">−</button>
+                  <button type="button" data-camera="reset">Reset view</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <aside class="spec">
+            <p class="eyebrow" id="view-kicker">Prototype</p>
+            <h3 id="view-title">Built on the workbench.</h3>
+            <p id="view-description"></p>
+            <div id="part-controls" class="part-controls" hidden role="group" aria-label="Focus an assembly component"></div>
+            <dl class="spec-list">
+              <div><dt>Compute</dt><dd>Raspberry Pi 5 · 8 GB</dd></div>
+              <div><dt>Screen</dt><dd>7″ Waveshare DSI · 800 × 480</dd></div>
+              <div><dt>Enclosure</dt><dd>224.2 × 284.8 × 96 mm</dd></div>
+              <div><dt>Camera opening</dt><dd>Ø17 mm · current CAD</dd></div>
+            </dl>
+          </aside>
+        </div>
+        <figure class="assembly-photo">
+          <button type="button" id="open-enclosure-photo" aria-label="Enlarge the open enclosure photo">
+            <img src="./media/enclosure-open.webp" alt="Open BMO shell with screen, magnetic mounts, speaker, wiring and detached camera" width="960" height="1169" loading="lazy">
+          </button>
+          <figcaption><h3>With the front panel off.</h3><p>The display stays in its printed cassette. Below it are the speaker, audio adapter and wiring. The camera is visible at the lower right before it is fitted into the faceplate.</p></figcaption>
+        </figure>
+        <section class="bom" aria-labelledby="bom-title" id="bom">
+          <h3 id="bom-title">Peripherals &amp; bill of materials.</h3>
+          <p>Select a component to inspect its model.</p>
+          <div class="bom-scroll" tabindex="0" role="region" aria-labelledby="bom-title">
+            <table>
+              <thead><tr><th scope="col">Part</th><th scope="col">Model</th><th scope="col">Qty.</th><th scope="col">Interface</th><th scope="col">Purpose</th></tr></thead>
+              <tbody>
+                <tr><th scope="row"><a href="#build" data-inspect="pi">Computer</a></th><td>Raspberry Pi 5 · 8 GB</td><td>1</td><td>Main board</td><td>Runs the robot controller, interface and games.</td></tr>
+                <tr><th scope="row"><a href="#build" data-inspect="cooler">Cooling</a></th><td>Raspberry Pi Active Cooler</td><td>1</td><td>Pi fan header</td><td>Reduces processor temperature.</td></tr>
+                <tr><th scope="row"><a href="#build" data-inspect="display">Touchscreen</a></th><td>Waveshare 7″ DSI LCD · 800 × 480</td><td>1</td><td>DSI</td><td>Shows the face and receives touch input.</td></tr>
+                <tr><th scope="row"><a href="#build" data-inspect="sd">Storage</a></th><td>Kingston Canvas Go! Plus · 64 GB</td><td>1</td><td>microSD</td><td>Holds Raspberry Pi OS and the project code.</td></tr>
+                <tr><th scope="row"><a href="#build" data-inspect="camera">Front camera</a></th><td>USB UVC · Realtek 0bda:5842</td><td>1</td><td>USB</td><td>Captures frames on request. Capture needs retesting.</td></tr>
+                <tr><th scope="row"><a href="#build" data-inspect="audio">Audio adapter</a></th><td>UGREEN CM129 · 40964</td><td>1</td><td>USB</td><td>Connects the analogue mic and speaker to the Pi.</td></tr>
+                <tr><th scope="row"><a href="#build" data-inspect="mic">Microphone</a></th><td>Mirfak Audio MC1P</td><td>1</td><td>3.5 mm mic input</td><td>Captures the learner’s voice.</td></tr>
+                <tr><th scope="row"><a href="#build" data-inspect="speaker">Speaker</a></th><td>Defender SPK-22 · one complete unit</td><td>1</td><td>3.5 mm audio · 5 V USB power</td><td>Plays spoken responses through the rear slots.</td></tr>
+                <tr><th scope="row"><a href="#build" data-inspect="power">Power supply</a></th><td>Raspberry Pi 27 W supply</td><td>1</td><td>USB-C</td><td>Powers the robot from mains.</td></tr>
+                <tr><th scope="row"><a href="#build" data-inspect="magnets">Magnetic fasteners</a></th><td>Ø8 × 3 mm disc magnets</td><td>24*</td><td>Mechanical</td><td>Hold the front panel and rear hatch in place.</td></tr>
+                <tr><th scope="row"><a href="#build" data-inspect="body">Enclosure</a></th><td>Custom 3D-printed assembly</td><td>1 set</td><td>Mechanical</td><td>Houses the display, electronics and mounts.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="footnote">* CAD calls for 24 discs across both panels. The order list specifies 30 N40 discs.</p>
+        </section>
+        <div class="project-note hardware-note">
+          <div><h3>Connections &amp; access.</h3><p>Remove the magnetic front or rear panel to reach the mounts and wiring.</p></div>
+          <dl class="connection-list">
+            <div><dt>DSI</dt><dd>Waveshare touchscreen and ribbon cable.</dd></div>
+            <div><dt>USB</dt><dd>UVC camera and UGREEN audio adapter. The mic and speaker use the adapter’s 3.5 mm jacks.</dd></div>
+            <div><dt>USB-C</dt><dd>External supply. Battery runtime and the earlier 5 V / 2.4 A power bank remain under evaluation.</dd></div>
+            <div><dt>GPIO, I²C, SPI, UART, CSI, HDMI</dt><dd>Unused for external peripherals in this assembly.</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section id="interaction" class="section interaction" aria-labelledby="interaction-title">
+      <div class="wrap">
+        <p class="eyebrow">Interactive control</p>
+        <div class="section-intro"><h2 id="interaction-title">From a tap to a reply.</h2><p>See what happens when a learner speaks. BMO’s face shows when it’s listening, thinking, and replying.</p></div>
+        <div class="interaction-grid">
+          <div class="face-card">
+            <div class="screen housing" id="interaction-face" data-face="idle">
+              <canvas class="robot-face" width="800" height="480" aria-hidden="true"></canvas>
+            </div>
+            <div class="face-caption"><span id="face-state">Idle</span></div>
+            <div class="expression-controls" role="group" aria-label="Preview additional facial expressions">
+              <button type="button" data-expression="happy" aria-pressed="false">Happy</button>
+              <button type="button" data-expression="sad" aria-pressed="false">Sad</button>
+              <button type="button" data-expression="confused" aria-pressed="false">Confused</button>
+              <button type="button" data-expression="surprised" aria-pressed="false">Surprised</button>
+              <button type="button" data-expression="angry" aria-pressed="false">Angry</button>
+              <button type="button" data-expression="love" aria-pressed="false">Excited</button>
+              <button type="button" data-expression="sleeping" aria-pressed="false">Sleep</button>
+              <button type="button" data-expression="offline" aria-pressed="false">Offline</button>
+              <button type="button" data-expression="error" aria-pressed="false">Error</button>
+            </div>
+          </div>
+          <div class="flow">
+            <div class="flow-steps" id="flow-steps" role="group" aria-label="Voice pipeline steps"></div>
+            <progress class="flow-progress" id="flow-progress" aria-label="Voice pipeline progress" value="1"></progress>
+            <div class="flow-copy" aria-live="polite"><h3 id="flow-title"></h3><p id="flow-description"></p></div>
+            <div class="actions"><button class="button primary" id="flow-play" type="button">Play sequence</button><button class="button outline" id="flow-reset" type="button">Reset</button></div>
+            <p class="footnote">Piper speaks locally. Cloud speech recognition and the AI response require a network connection.</p>
+          </div>
+        </div>
+        <details class="project-details">
+          <summary><span>Touch controls &amp; timing</span></summary>
+          <div class="materials-list">
+            <div><strong>Tap the face</strong><p>Starts listening. A tap during playback is designed to interrupt the reply.</p></div>
+            <div><strong>Speak</strong><p>Voice activity detection uses a documented 1.2-second silence threshold.</p></div>
+            <div><strong>Ask a follow-up</strong><p>The assistant opens a five-second window after the spoken answer.</p></div>
+            <div><strong>Hold or swipe</strong><p>Hold for two seconds to cancel. Swipe up to open Arcade or swipe down to open the <a href="#learning-center">Learning Center</a>.</p></div>
+            <div><strong>Sleep and wake</strong><p>The touch design calls for sleep after 180 seconds of inactivity. The first tap wakes the face.</p></div>
+          </div>
+          <p class="project-detail-note">Timings and gestures describe the documented implementation and interface design. Confirm them on the physical touchscreen.</p>
+        </details>
+        <div class="project-note runtime-note">
+          <div><h3>Live demonstration.</h3><p>Use the Waveshare display and speak into the microphone on the physical robot. The site previews the interaction in the browser.</p></div>
+          <div><h4>On the robot</h4><p>Tap the display and ask BMO to practise ordering coffee. Listen to the reply and try a follow-up. Show the local Arcade through the touch interface.</p></div>
+          <div><h4>In the browser</h4><p><a href="#practice">Try the sample lesson</a> or <a href="#arcade">open the Arcade</a>. <a href="#build" data-open-prototype>Play the prototype footage</a> to see the physical robot and its display. <a href="#control-center">Explore the admin panel</a> for setup and diagnostics.</p></div>
+        </div>
+        <section id="control-center" class="control-center" aria-labelledby="control-center-title">
+          <div class="section-intro">
+            <h3 id="control-center-title">BMO Control Center.</h3>
+            <p>A local dashboard for monitoring the robot, adjusting English practice and testing its display, audio and camera.</p>
+          </div>
+          <div class="control-preview">
+            <div class="control-views" role="group" aria-label="Choose a Control Center screen">
+              <button type="button" data-control-view="0" aria-pressed="true"><strong>System overview</strong><span>Robot state and service health</span></button>
+              <button type="button" data-control-view="1" aria-pressed="false"><strong>English Tutor</strong><span>Lesson level, speech and progress</span></button>
+              <button type="button" data-control-view="2" aria-pressed="false"><strong>Face &amp; expressions</strong><span>Display preview and emotion controls</span></button>
+            </div>
+            <figure>
+              <button id="control-screenshot" class="control-screenshot" type="button" aria-label="Enlarge System overview screenshot">
+                <img id="control-image" src="./media/panel-overview.webp" alt="BMO Control Center System overview" width="1440" height="760" loading="lazy" decoding="async">
+                <span>Enlarge <span aria-hidden="true">↗</span></span>
+              </button>
+              <figcaption><p id="control-description" aria-live="polite">Check the face state, connected peripherals and Raspberry Pi services in one view.</p><small>Local preview captured without the robot connected.</small></figcaption>
+            </figure>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <section id="practice" class="section practice light" aria-labelledby="practice-title">
+      <div class="wrap">
+        <p class="eyebrow dark-ink">English lessons</p>
+        <div class="section-intro"><h2 id="practice-title">Learn English with BMO.</h2><p>Try a short conversation with BMO or <a class="learning-link" href="#learning-center">explore the robot’s Learning Center <span aria-hidden="true">↓</span></a>.</p></div>
+        <div class="practice-grid">
+          <article class="lesson">
+            <header><div><p class="eyebrow">Sample lesson</p><h3>Order a coffee.</h3></div><button type="button" id="lesson-reset">Reset</button></header>
+            <progress class="lesson-progress" id="lesson-progress" aria-label="Dialogue progress" value="0"></progress>
+            <div class="chat" id="chat"></div>
+            <p class="visually-hidden" id="lesson-announcement" role="status"></p>
+            <button type="button" class="button primary" id="lesson-next">Start the lesson</button>
+          </article>
+          <div class="practice-topics">
+            <article><span class="topic-color amber"></span><div><h3>Conversation</h3><p>Order food, ask for directions, or introduce yourself.</p></div></article>
+            <article><span class="topic-color cyan"></span><div><h3>Vocabulary</h3><p>Learn useful phrases and see them used in a sentence.</p></div></article>
+            <article><span class="topic-color violet"></span><div><h3>Grammar</h3><p>Compare a phrase with a corrected version and ask why it changed.</p></div></article>
+          </div>
+        </div>
+        <section id="learning-center" class="learning-center" aria-labelledby="learning-center-title">
+          <div class="section-intro">
+            <h3 id="learning-center-title">BMO Learning Center.</h3>
+            <p>Try the touchscreen activities here. On the robot, swipe down from BMO’s face to open the learning menu.</p>
+          </div>
+          <div class="learning-preview">
+            <div class="learning-screen" id="learning-screen">
+              <header class="learning-toolbar">
+                <span class="learning-brand">
+                  <span class="learning-companion" id="learning-companion" data-face="idle" aria-hidden="true">
+                    <canvas class="learning-face" width="800" height="480"></canvas>
+                    <span class="learning-voice-bars"><i></i><i></i><i></i></span>
+                  </span>
+                  BMO English Tutor
+                </span>
+                <button type="button" class="learning-button learning-back" id="learning-back" hidden><span aria-hidden="true">←</span> Menu</button>
+              </header>
+              <div class="learning-stage" id="learning-stage">
+                <p>Choose Grammar, Speaking, Vocabulary, Camera, Reading, Homework, Quiz or Progress.</p>
+              </div>
+              <p class="learning-audio-status" id="learning-audio-status" role="status" hidden></p>
+              <p class="visually-hidden" id="learning-announcement" role="status"></p>
+            </div>
+            <aside class="learning-info">
+              <h4 id="learning-view-title">Learning menu</h4>
+              <p id="learning-description">Choose one of eight activities to try a short example.</p>
+              <button type="button" class="button outline small" id="learning-screenshots" hidden>Robot screenshots <span aria-hidden="true">↗</span></button>
+            </aside>
+          </div>
+        </section>
+        <div class="vision-notes project-note">
+          <div><span class="eyebrow dark-ink">Planned learning mode</span><h3>Vocabulary from real objects.</h3></div>
+          <div>
+            <p>A learner shows a printed card or object and asks BMO what it is. With a valid camera frame, BMO could name it in English, use the word in a sentence, and invite the learner to repeat it.</p>
+            <p class="secondary">For example, a card with an apple could prompt “This is an apple. I’d like an apple, please.” The earlier design also explored visual hints for maths and electronics. Camera-based activities still need testing with reliable frame capture.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="applications" class="section light" aria-labelledby="applications-title">
+      <div class="wrap">
+        <p class="eyebrow dark-ink">Real-world applications</p>
+        <div class="section-intro"><h2 id="applications-title">Where BMO can help.</h2><p>Short, low-pressure exchanges give learners more chances to speak English between lessons.</p></div>
+        <div class="defence-grid">
+          <article><h3>At home</h3><p>Rehearse a café order, introduction or request for directions. Repeat the exchange and compare different ways of asking.</p></article>
+          <article><h3>In a classroom</h3><p>Use BMO as a speaking station for short role-plays. A teacher can set a prompt, then discuss the language students tried.</p></article>
+          <article><h3>With real objects</h3><p>A future activity could use flashcards or classroom objects to teach vocabulary in context once frame capture is reliable.</p></article>
+        </div>
+        <div class="project-note applications-note">
+          <div><h3>Limitations</h3><p>Voice recognition and open-ended replies need a network connection. Noise and accents can affect recognition. Camera streaming and battery runtime need hardware verification.</p></div>
+          <div><h3>Next steps</h3><p>Test recognition in a classroom, add more levelled lessons and use a reliable camera frame for vocabulary prompts. Measure lesson completion and the usefulness of feedback with learners.</p></div>
+        </div>
+        <div class="actions"><a class="button outline" href="#validation">See validation</a><a class="button outline" href="#evidence">View the prototype gallery</a></div>
+      </div>
+    </section>
+
+    <section id="arcade" class="section arcade-section light" aria-labelledby="arcade-title">
+      <div class="wrap">
+        <p class="eyebrow dark-ink">BMO Arcade</p>
+        <div class="section-intro"><h2 id="arcade-title">BMO Arcade.</h2><p>Pick a game from the robot’s arcade and play it here with touch or keyboard controls.</p></div>
+        <div class="arcade-catalog">
+          <div class="game-select" id="game-select" role="group" aria-label="Explore the game catalogue"></div>
+          <div class="game-detail" id="game-detail" aria-live="polite"><h3 id="game-title">Tic-tac-toe</h3><p id="game-description"></p><button id="game-launch" class="button primary" type="button">Play Tic-tac-toe</button></div>
+        </div>
+        <section id="arcade-player" class="arcade-player" aria-label="Game screen" hidden>
+          <div class="arcade-header"><h3 id="arcade-game-name" tabindex="-1"></h3><button class="button small" id="game-reset" type="button">New game</button><button class="button small" id="game-close" type="button">Close game</button></div>
+          <div id="game-screen"></div>
+          <p id="game-status" role="status"></p>
+        </section>
+      </div>
+    </section>
+
+    <section id="validation" class="section validation" aria-labelledby="validation-title">
+      <div class="wrap">
+        <p class="eyebrow">Project validation</p>
+        <div class="section-intro"><h2 id="validation-title">What we’ve verified.</h2><p>The project files capture the physical build, the software implementation and the tests still needed on the robot.</p></div>
+        <dl class="validation-list">
+          <div><dt>Physical build</dt><dd>Photos and footage show the printed enclosure, mounted camera and an active display running BMO’s face.</dd><dd class="test-status">Observed</dd></div>
+          <div><dt>Voice software</dt><dd>The published assistant includes push-to-talk, speech activity detection, local Piper playback and follow-up. The October repository report records 32 local tests, including the headless control path. <a href="https://github.com/ravonek/BMO_voiceAssistant/blob/main/TEST_REPORT.md">Read the test report</a></dd><dd class="test-status">Source &amp; test report</dd></div>
+          <div><dt>Touch &amp; Arcade</dt><dd>The December 8 project report records 94 passing tests on Ubuntu and Raspberry Pi 5, plus checks of screen brightness and arcade launch. The report leaves physical gestures and a full reboot pending.</dd><dd class="test-status">Project test report</dd></div>
+          <div><dt>Camera &amp; tutoring</dt><dd>Linux detected USB device 0bda:5842. The November capture logs recorded no completed frames. Confirm capture before running visual vocabulary exercises.</dd><dd class="test-status">Capture pending</dd></div>
+          <div><dt>Battery endurance</dt><dd>Measure runtime with the screen, audio and cooling running under a typical lesson workload.</dd><dd class="test-status">Measurement pending</dd></div>
+        </dl>
+        <details class="project-details">
+          <summary><span>Development milestones</span></summary>
+          <div class="materials-list">
+            <div><strong>Physical assembly</strong><p>Fit the Raspberry Pi, touchscreen, audio and camera into a printable shell with removable panels.</p></div>
+            <div><strong>Voice and touch</strong><p>Build the listening and speaking cycle, add follow-up, and document touch controls and facial expressions.</p></div>
+            <div><strong>Local play</strong><p>Document a touch-first Arcade with local game rules, opponents, sounds and scores.</p></div>
+            <div><strong>Device validation</strong><p>Retest UVC capture and power on the assembled hardware, then try short English activities with real objects.</p></div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section id="evidence" class="section evidence" aria-labelledby="evidence-title">
+      <div class="wrap">
+        <p class="eyebrow">Gallery &amp; source</p>
+        <div class="section-intro"><h2 id="evidence-title">On the workbench.</h2><p>See the assembled prototype and the hardware behind the front panel.</p></div>
+        <div class="gallery" id="gallery" aria-label="Prototype photographs"></div>
+        <a class="button outline source-link" href="https://github.com/ravonek/BMO_voiceAssistant">View source on GitHub</a>
+      </div>
+    </section>
+  </main>
+  <footer><div class="wrap footer-inner"><a class="logo" href="#home"><img class="brand-icon" src="./media/icon.svg" alt="" width="32" height="32">BMO</a><span>Robot English tutor · Student engineering prototype</span><a href="#home">Back to top</a></div></footer>
+  <dialog id="lightbox" aria-labelledby="photo-caption">
+    <div class="lightbox-head"><p id="photo-caption"></p><button type="button" id="close-photo" autofocus aria-label="Close photograph">Close ✕</button></div>
+    <img id="lightbox-photo" alt="">
+    <div class="lightbox-controls"><button type="button" id="prev-photo">Previous</button><button type="button" id="next-photo">Next</button></div>
+  </dialog>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

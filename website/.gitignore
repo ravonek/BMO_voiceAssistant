@@ -1,0 +1,6 @@
+node_modules/
+dist/
+qa-output/
+.DS_Store
+.netlify/
+!/public/media/tutor-bmo-*.mp3
