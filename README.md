@@ -59,15 +59,6 @@ Use `npm run build` to produce the static site in `website/dist/`. See the [webs
 
 **Raspberry Pi** · Start with the [installation guide](INSTALL_RASPBERRY_PI.md). The [runtime guide](docs/robot-runtime.md) covers interactive and headless operation. See the [repository test report](TEST_REPORT.md) and the [project validation page](https://bmo-english-tutor.netlify.app/#validation) for the scope of device and software checks.
 
-## Team
-
-| Team member | Contribution |
-| --- | --- |
-| **Kozhaniyaz Mariyam** · Team Lead | Hardware development and system architecture |
-| **Kanat Nuray** | Software development and 3D modelling in Fusion 360 |
-| **Aubekerov Anuar** | Component selection and testing |
-| **Zhangyrbay Baurzhan** | BMO's face and emotional expressions |
-
 ## Credits
 
 This student fan project builds on [Be More Agent](https://github.com/brenpoly/be-more-agent). See the [repository license](LICENSE), [third-party register](THIRD_PARTY.md) and [website guide](website/README.md) for attribution covering the code, media and voice.
